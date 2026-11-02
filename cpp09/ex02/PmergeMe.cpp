@@ -14,6 +14,31 @@ PmergeMe &PmergeMe::operator=(const PmergeMe &other) {
 
 PmergeMe::~PmergeMe() {}
 
+static bool compareTaggedValue(const TaggedValue &left,
+	const TaggedValue &right) {
+	return left.value < right.value;
+}
+
+static std::vector<TaggedValue>::iterator findWinner(
+	std::vector<TaggedValue> &values, std::size_t id) {
+	for (std::vector<TaggedValue>::iterator it = values.begin();
+		it != values.end(); ++it) {
+		if (it->id == id)
+			return it;
+	}
+	return values.end();
+}
+
+static std::deque<TaggedValue>::iterator findWinner(
+	std::deque<TaggedValue> &values, std::size_t id) {
+	for (std::deque<TaggedValue>::iterator it = values.begin();
+		it != values.end(); ++it) {
+		if (it->id == id)
+			return it;
+	}
+	return values.end();
+}
+
 bool PmergeMe::isValidInput(int argc, char **argv) {
 	_vector.clear();
 	_deque.clear();
@@ -89,88 +114,146 @@ std::vector<std::size_t> PmergeMe::jacobsthalOrder(std::size_t count) const {
 	return order;
 }
 
-void PmergeMe::sortVector() {
-	if (_vector.size() < 2)
+void PmergeMe::sortTaggedVector(std::vector<TaggedValue> &values) {
+	if (values.size() < 2)
 		return ;
-	std::vector<int> src = _vector;
-	std::vector<int> mainChain;
-	std::vector<Pair> pairs;
-	bool hasOdd = (src.size() % 2 != 0);
-	int oddValue = 0;
-	for (std::size_t i = 0; i + 1 < src.size(); i += 2) {
-		int first = src[i];
-		int second = src[i + 1];
+	std::vector<TaggedValue> winners;
+	std::vector<Pair> pending;
+	bool hasOdd = (values.size() % 2 != 0);
+	TaggedValue odd;
+	for (std::size_t i = 0; i + 1 < values.size(); i += 2) {
+		TaggedValue first = values[i];
+		TaggedValue second = values[i + 1];
+		TaggedValue winner = (first.value >= second.value) ? first : second;
+		TaggedValue loser = (first.value >= second.value) ? second : first;
 		Pair pair;
-		if (first < second) {
-			pair.smaller = first;
-			pair.larger = second;
-		}
-		else {
-			pair.smaller = second;
-			pair.larger = first;
-		}
-		pairs.push_back(pair);
-		mainChain.push_back(pair.larger);
+		pair.smaller = loser.value;
+		pair.larger = winner.value;
+		pair.smallerId = loser.id;
+		pair.largerId = winner.id;
+		pending.push_back(pair);
+		winner.winner = true;
+		winners.push_back(winner);
 	}
 	if (hasOdd)
-		oddValue = src.back();
-	_vector = mainChain;
-	sortVector();
-	mainChain = _vector;
-	std::vector<std::size_t> order = jacobsthalOrder(pairs.size());
-	for (std::size_t i = 0; i < order.size(); i++) {
-		int value = pairs[order[i]].smaller;
-		std::vector<int>::iterator pos = std::lower_bound(mainChain.begin(), mainChain.end(), value);
-		mainChain.insert(pos, value);
+		odd = values.back();
+	sortTaggedVector(winners);
+	values = winners;
+	std::vector<Pair> orderedPending;
+	for (std::vector<TaggedValue>::const_iterator value = values.begin();
+		value != values.end(); ++value) {
+		for (std::vector<Pair>::const_iterator pair = pending.begin();
+			pair != pending.end(); ++pair) {
+			if (pair->largerId == value->id) {
+				orderedPending.push_back(*pair);
+				break;
+			}
+		}
+	}
+	std::vector<std::size_t> order = jacobsthalOrder(orderedPending.size());
+	for (std::size_t i = 0; i < order.size(); ++i) {
+		Pair const &pair = orderedPending[order[i]];
+		std::vector<TaggedValue>::iterator bound = findWinner(values, pair.largerId);
+		TaggedValue loser;
+		loser.value = pair.smaller;
+		loser.id = pair.smallerId;
+		loser.winner = false;
+		std::vector<TaggedValue>::iterator position =
+			std::lower_bound(values.begin(), bound, loser, compareTaggedValue);
+		values.insert(position, loser);
 	}
 	if (hasOdd) {
-		std::vector<int>::iterator pos = std::lower_bound(mainChain.begin(), mainChain.end(), oddValue);
-		mainChain.insert(pos, oddValue);
+		std::vector<TaggedValue>::iterator position =
+			std::lower_bound(values.begin(), values.end(), odd, compareTaggedValue);
+		values.insert(position, odd);
 	}
-	_vector = mainChain;
+}
+
+void PmergeMe::sortTaggedDeque(std::deque<TaggedValue> &values) {
+	if (values.size() < 2)
+		return ;
+	std::deque<TaggedValue> winners;
+	std::vector<Pair> pending;
+	bool hasOdd = (values.size() % 2 != 0);
+	TaggedValue odd;
+	for (std::size_t i = 0; i + 1 < values.size(); i += 2) {
+		TaggedValue first = values[i];
+		TaggedValue second = values[i + 1];
+		TaggedValue winner = (first.value >= second.value) ? first : second;
+		TaggedValue loser = (first.value >= second.value) ? second : first;
+		Pair pair;
+		pair.smaller = loser.value;
+		pair.larger = winner.value;
+		pair.smallerId = loser.id;
+		pair.largerId = winner.id;
+		pending.push_back(pair);
+		winner.winner = true;
+		winners.push_back(winner);
+	}
+	if (hasOdd)
+		odd = values.back();
+	sortTaggedDeque(winners);
+	values = winners;
+	std::vector<Pair> orderedPending;
+	for (std::deque<TaggedValue>::const_iterator value = values.begin();
+		value != values.end(); ++value) {
+		for (std::vector<Pair>::const_iterator pair = pending.begin();
+			pair != pending.end(); ++pair) {
+			if (pair->largerId == value->id) {
+				orderedPending.push_back(*pair);
+				break;
+			}
+		}
+	}
+	std::vector<std::size_t> order = jacobsthalOrder(orderedPending.size());
+	for (std::size_t i = 0; i < order.size(); ++i) {
+		Pair const &pair = orderedPending[order[i]];
+		std::deque<TaggedValue>::iterator bound = findWinner(values, pair.largerId);
+		TaggedValue loser;
+		loser.value = pair.smaller;
+		loser.id = pair.smallerId;
+		loser.winner = false;
+		std::deque<TaggedValue>::iterator position =
+			std::lower_bound(values.begin(), bound, loser, compareTaggedValue);
+		values.insert(position, loser);
+	}
+	if (hasOdd) {
+		std::deque<TaggedValue>::iterator position =
+			std::lower_bound(values.begin(), values.end(), odd, compareTaggedValue);
+		values.insert(position, odd);
+	}
+}
+
+void PmergeMe::sortVector() {
+	std::vector<TaggedValue> values;
+	for (std::size_t i = 0; i < _vector.size(); ++i) {
+		TaggedValue value;
+		value.value = _vector[i];
+		value.id = i;
+		value.winner = true;
+		values.push_back(value);
+	}
+	sortTaggedVector(values);
+	_vector.clear();
+	for (std::vector<TaggedValue>::const_iterator it = values.begin();
+		it != values.end(); ++it)
+		_vector.push_back(it->value);
 }
 
 void PmergeMe::sortDeque() {
-	if (_deque.size() < 2)
-		return;
-	std::deque<int> src = _deque;
-	std::deque<int> mainChain;
-	std::vector<Pair> pairs;
-	bool hasOdd = (src.size() % 2 != 0);
-	int oddValue = 0;
-	for (std::size_t i = 0; i + 1 < src.size(); i += 2) {
-		int first = src[i];
-		int second = src[i + 1];
-		Pair pair;
-		if (first < second) {
-			pair.smaller = first;
-			pair.larger = second;
-		}
-		else {
-			pair.smaller = second;
-			pair.larger = first;
-		}
-		pairs.push_back(pair);
-		mainChain.push_back(pair.larger);
+	std::deque<TaggedValue> values;
+	for (std::size_t i = 0; i < _deque.size(); ++i) {
+		TaggedValue value;
+		value.value = _deque[i];
+		value.id = i;
+		value.winner = true;
+		values.push_back(value);
 	}
-	if (hasOdd)
-		oddValue = src.back();
-	_deque = mainChain;
-	sortDeque();
-	mainChain = _deque;
-	std::vector<std::size_t> order =
-		jacobsthalOrder(pairs.size());
-	for (std::size_t i = 0; i < order.size(); ++i) {
-		int value = pairs[order[i]].smaller;
-		std::deque<int>::iterator position =
-			std::lower_bound(mainChain.begin(), mainChain.end(), value);
-		mainChain.insert(position, value);
-	}
-	if (hasOdd) {
-		std::deque<int>::iterator position = std::lower_bound(mainChain.begin(), mainChain.end(), oddValue);
-		mainChain.insert(position, oddValue);
-	}
-	_deque = mainChain;
+	sortTaggedDeque(values);
+	_deque.clear();
+	for (std::deque<TaggedValue>::const_iterator it = values.begin();
+		it != values.end(); ++it)
+		_deque.push_back(it->value);
 }
 
 long long PmergeMe::getTimestamp() const {
