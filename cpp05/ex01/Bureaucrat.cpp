@@ -61,6 +61,6 @@ void Bureaucrat::signForm(Form &obj) {
 	}
 	catch(const std::exception &e)
 	{
-		std::cout << getName() << " couldnt sign " << obj.getName() << std::endl;
+		std::cout << getName() << " couldn't sign " << obj.getName() << " because " << e.what() << std::endl;
 	}
 }
