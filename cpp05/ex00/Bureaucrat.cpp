@@ -8,22 +8,11 @@ const char *Bureaucrat::GradeTooLowException::what() const throw() {
 	return ("Grade is to low! Min: 150");
 }
 
-Bureaucrat::Bureaucrat(std::string name, int grade) : _name(name){
-	try {
-		if (grade < 1)
-			throw GradeTooHighException();
-		if (grade > 150)
-			throw GradeTooLowException();
-		_grade = grade;
-	}
-	catch (const GradeTooHighException & h) {
-		std::cout << h.what() << std::endl;
-		_grade = 1;
-	}
-	catch (const GradeTooLowException & l) {
-		std::cout << l.what() << std::endl;
-		_grade = 150;
-	}
+Bureaucrat::Bureaucrat(std::string name, int grade) : _name(name), _grade(grade) {
+	if (grade < 1)
+		throw GradeTooHighException();
+	if (grade > 150)
+		throw GradeTooLowException();
 }
 
 Bureaucrat::Bureaucrat(const Bureaucrat &other) : _name(other._name) {
@@ -48,25 +37,15 @@ int Bureaucrat::getGrade() const {
 }
 
 void Bureaucrat::incrementgrade() {
-	try {
-		if (_grade == 1)
-			throw GradeTooHighException();
-		_grade--;
-	}
-	catch (const GradeTooHighException & e) {
-		std::cout << e.what() << std::endl;
-	}
+	if (_grade == 1)
+		throw GradeTooHighException();
+	_grade--;
 }
 
 void Bureaucrat::decrementgrade() {
-	try {
-		if (_grade == 150)
-			throw GradeTooLowException();
-		_grade++;
-	}
-	catch (const GradeTooLowException & e) {
-		std::cout << e.what() << std::endl;
-	}
+	if (_grade == 150)
+		throw GradeTooLowException();
+	_grade++;
 }
 
 std::ostream &operator<<(std::ostream &out, const Bureaucrat &get) {
