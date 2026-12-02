@@ -1,15 +1,15 @@
 #include "AForm.hpp"
 #include "Bureaucrat.hpp"
 
-const char *AForm::GradeTooHighException::high() const throw() {
+const char *AForm::GradeTooHighException::what() const throw() {
 	return ("Grade is to high!");
 }
 
-const char *AForm::GradeTooLowException::low() const throw() {
+const char *AForm::GradeTooLowException::what() const throw() {
 	return ("Grade is to low!");
 }
 
-const char *AForm::FormNotSignedException::sign() const throw() {
+const char *AForm::FormNotSignedException::what() const throw() {
 	return ("Form is not signed!");
 }
 

@@ -21,15 +21,15 @@ class AForm
 		virtual ~AForm();
 		class GradeTooHighException : public std::exception {
 			public:
-				const char *high() const throw();
+				const char *what() const throw();
 		};
 		class GradeTooLowException : public std::exception {
 			public:
-				const char *low() const throw();
+				const char *what() const throw();
 		};
 		class FormNotSignedException : public std::exception {
 			public:
-				const char *sign() const throw();
+				const char *what() const throw();
 		};
 		std::string getName() const;
 		int getGradeSign() const;

@@ -14,7 +14,7 @@ class ShrubberyCreationForm : public AForm
 		class FileErrorException : public std::exception
 		{
 			public:
-				const char *file() const throw();
+				const char *what() const throw();
 		};
 		ShrubberyCreationForm(std::string target);
 		ShrubberyCreationForm(const ShrubberyCreationForm &other);

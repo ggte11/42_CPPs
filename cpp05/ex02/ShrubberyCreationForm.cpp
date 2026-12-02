@@ -1,6 +1,6 @@
 #include "ShrubberyCreationForm.hpp"
 
-const char *ShrubberyCreationForm::FileErrorException::file() const throw() {
+const char *ShrubberyCreationForm::FileErrorException::what() const throw() {
 	return ("Error on opening the file");
 }
 

@@ -1,10 +1,10 @@
 #include "Form.hpp"
 
-const char *Form::GradeTooHighException::high() const throw() {
+const char *Form::GradeTooHighException::what() const throw() {
 	return ("Grade is to high!");
 }
 
-const char *Form::GradeTooLowException::low() const throw() {
+const char *Form::GradeTooLowException::what() const throw() {
 	return ("Grade is to low!");
 }
 

@@ -1,10 +1,10 @@
 #include "Bureaucrat.hpp"
 
-const char *Bureaucrat::GradeTooHighException::high() const throw() {
+const char *Bureaucrat::GradeTooHighException::what() const throw() {
 	return ("Grade is to high! Max: 1");
 }
 
-const char *Bureaucrat::GradeTooLowException::low() const throw() {
+const char *Bureaucrat::GradeTooLowException::what() const throw() {
 	return ("Grade is to low! Min: 150");
 }
 
@@ -17,11 +17,11 @@ Bureaucrat::Bureaucrat(std::string name, int grade) : _name(name){
 		_grade = grade;
 	}
 	catch (const GradeTooHighException & h) {
-		std::cout << h.high() << std::endl;
+		std::cout << h.what() << std::endl;
 		_grade = 1;
 	}
 	catch (const GradeTooLowException & l) {
-		std::cout << l.low() << std::endl;
+		std::cout << l.what() << std::endl;
 		_grade = 150;
 	}
 }
@@ -54,7 +54,7 @@ void Bureaucrat::incrementgrade() {
 		_grade--;
 	}
 	catch (const GradeTooHighException & e) {
-		std::cout << e.high() << std::endl;
+		std::cout << e.what() << std::endl;
 	}
 }
 
@@ -65,7 +65,7 @@ void Bureaucrat::decrementgrade() {
 		_grade++;
 	}
 	catch (const GradeTooLowException & e) {
-		std::cout << e.low() << std::endl;
+		std::cout << e.what() << std::endl;
 	}
 }
 
