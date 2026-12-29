@@ -2,6 +2,7 @@
 # define DATA_HPP
 
 #include <iostream>
+#include <string>
 
 class Data
 {

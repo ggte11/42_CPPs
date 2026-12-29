@@ -1,4 +1,6 @@
 #include <exception>
+#include <cstdlib>
+#include <ctime>
 #include "Base.hpp"
 #include "A.hpp"
 #include "B.hpp"
@@ -54,7 +56,7 @@ void identify(Base &p) {
 
 int main(void)
 {
-	std::srand(time(NULL));
+	std::srand(static_cast<unsigned int>(std::time(NULL)));
 	Base *obj1 = generate();
 	Base *obj2 = generate();
 	Base *obj3 = NULL;
