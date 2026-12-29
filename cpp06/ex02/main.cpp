@@ -43,14 +43,14 @@ void identify(Base &p) {
 		std::cout << "B" << std::endl;
 		return;
 	}
-	catch (std::exception &e) {}
+	catch (const std::exception &e) {}
 	try
 	{
 		(void)dynamic_cast<C&>(p);
 		std::cout << "C" << std::endl;
 		return;
 	}
-	catch (std::exception &e) {}
+	catch (const std::exception &e) {}
 	std::cout << "Unknown type" << std::endl;
 }
 
